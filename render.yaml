@@ -1,0 +1,49 @@
+databases:
+  - name: science-academy-db
+    plan: free
+    databaseName: science_academy
+    user: academy
+
+services:
+  - type: web
+    name: science-academy-backend
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    plan: free
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: dev
+      - key: DB_HOST
+        fromDatabase:
+          name: science-academy-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: science-academy-db
+          property: port
+      - key: DB_NAME
+        fromDatabase:
+          name: science-academy-db
+          property: database
+      - key: DB_USERNAME
+        fromDatabase:
+          name: science-academy-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: science-academy-db
+          property: password
+      - key: DB_SSL_MODE
+        value: require
+      - key: JWT_SECRET
+        generateValue: true
+      # Update this after the frontend is deployed to Vercel (see README) — this is the
+      # single most common source of "login works but nothing loads" during setup.
+      - key: CORS_ORIGINS
+        value: http://localhost:5173
+      - key: STORAGE_PROVIDER
+        value: local
+      - key: STORAGE_LOCAL_PATH
+        value: /app/storage
